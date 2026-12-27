@@ -1,0 +1,38 @@
+# RESTgym API manifest
+manifest_version: 1
+
+id: languagetool
+name: LanguageTool
+version: "5.2-SNAPSHOT"           # commit cc9ee02
+description: Style and grammar checker for more than 25 languages.
+domain: text-processing
+license: LGPL-2.1
+repository: https://github.com/languagetool-org/languagetool
+technology:
+  language: java
+  # framework:                    # none: embedded HTTP server of LanguageTool
+
+original_specification:           # Swagger 2.0, version 1.0.2 of languagetool-swagger.json published by LanguageTool (not in its repository), as archived in 2020
+  version: "2.0"
+  format: json
+  origin: manual
+  created_by: LanguageTool developers
+  file: original/languagetool-swagger.json
+  source: https://web.archive.org/web/20200515090441/https://languagetool.org/http-api/languagetool-swagger.json
+
+authentication: none
+
+# The error is the message of the exception, reduced to its words
+# Threshold: above the highest similarity between two different failures, 0.71 (two invalid numbers in JSON)
+server_errors:
+  similarity_threshold: 0.8
+  preprocessing:
+    - first_line
+    - remove_prefix: "Error: Internal Error: "
+    - replace: {pattern: "\\(('.' |\\(CTRL-CHAR, |\\()\\(?code [^)]*\\)\\)", with: " "}   # the character, e.g., ('.' (code 46))
+    - replace: {pattern: '(start(?:ing| marker) at) .*', with: '\1'}   # the text, and the position in it
+    - replace: {pattern: '<sentcontent>.*', with: " "}              # the text checked
+    - replace: {pattern: ', detected: .*', with: " "}               # the language detected in the text
+    - replace: {pattern: "'[^']*'", with: " "}                      # quoted text
+    - replace: {pattern: '"[^"]*"', with: " "}
+    - replace: {pattern: '[^a-zA-Z]+', with: " "}                   # non-alphabetic characters
